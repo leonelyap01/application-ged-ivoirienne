@@ -1,0 +1,272 @@
+/* ---------------------------------------------------------------------------
+   Adaptation aux tablettes et smartphones.
+
+   Les maquettes d'origine sont conçues pour un poste de travail (1440 px) et
+   leurs styles sont en ligne dans le JSX ; ces règles les neutralisent au-delà
+   des points de rupture, d'où l'usage de !important. Trois paliers :
+     · ≥ 1024 px  poste de travail — disposition d'origine
+     · 640-1023   tablette — navigation en tiroir, colonnes empilées
+     · < 640 px   smartphone — tout en une colonne, tableaux défilables
+   ------------------------------------------------------------------------- */
+
+/* Le bouton d'ouverture de la navigation n'existe que sous 1024 px. */
+.gd-burger { display: none; }
+.gd-fermer-nav { display: none; }
+
+/* ========================= TABLETTE ET SMARTPHONE ======================== */
+@media (max-width: 1023px) {
+  .gd-burger { display: flex !important; }
+  .gd-fermer-nav { display: block !important; }
+
+  /* La barre latérale devient un tiroir hors-écran. */
+  .gd-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    transform: translateX(-100%);
+    transition: transform .22s ease;
+    box-shadow: 0 0 32px rgba(28,43,41,.28);
+  }
+  .gd-sidebar-ouverte { transform: translateX(0); }
+
+  /* Grilles « contenu + colonne latérale » : empilées. */
+  [style*="grid-template-columns: 1fr 480px"],
+  [style*="grid-template-columns: 1fr 380px"],
+  [style*="grid-template-columns: 1fr 360px"],
+  [style*="grid-template-columns: 1fr 340px"],
+  [style*="grid-template-columns: 220px 1fr"],
+  [style*="grid-template-columns: 180px 1fr"],
+  [style*="grid-template-columns: 170px 1fr"],
+  [style*="grid-template-columns: 150px 1fr"],
+  [style*="grid-template-columns: 1fr 150px 150px 190px 170px auto"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Rangées de quatre indicateurs : deux par ligne. */
+  [style*="grid-template-columns: repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4, 1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  [style*="grid-template-columns: repeat(6,1fr)"],
+  [style*="grid-template-columns: repeat(6, 1fr)"],
+  [style*="grid-template-columns: repeat(7,1fr)"],
+  [style*="grid-template-columns: repeat(7, 1fr)"] {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  /* Panneaux latéraux internes (facettes, arborescence, liste de travail,
+     métadonnées, listes de référentiels) : ils passent sur toute la largeur. */
+  aside[aria-label="Métadonnées"],
+  :is(main, .gd-contenu) [style*="display: flex"] > [style*="width: 240px"][style*="flex-shrink: 0"] {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  aside[aria-label="Métadonnées"] {
+    border-left: none !important;
+    border-top: 1px solid #E3EAE8 !important;
+  }
+  aside[aria-label="Facettes de filtre"],
+  section[aria-label="Arborescence"],
+  section[aria-label="Liste de travail"] {
+    width: 100% !important;
+    max-height: 320px;
+    border-right: none !important;
+    border-bottom: 1px solid #E3EAE8 !important;
+    overflow-y: auto !important;
+  }
+  /* Le conteneur de ces panneaux passe en colonne. */
+  div[style*="display: flex"][style*="min-height: 0"]:has(> aside[aria-label="Facettes de filtre"]),
+  div[style*="display: flex"][style*="min-height: 0"]:has(> section[aria-label="Arborescence"]),
+  div[style*="display: flex"][style*="min-height: 0"]:has(> section[aria-label="Liste de travail"]),
+  div[style*="display: flex"]:has(> section[aria-label="Arborescence"]),
+  div[style*="display: flex"]:has(> section[aria-label="Liste de travail"]) {
+    flex-direction: column !important;
+  }
+
+  /* Filet de sécurité : la zone de contenu ne peut jamais être plus étroite
+     que ce qu'elle contient — au pire elle défile, elle ne déborde pas. */
+  :is(main, .gd-contenu) { overflow-x: auto; }
+  :is(main, .gd-contenu) > * { min-width: 0; max-width: 100%; }
+  /* Un élément de grille ne doit pas être dimensionné par son contenu le plus large. */
+  :is(main, .gd-contenu) [style*="display: grid"] > * { min-width: 0; }
+  /* Les cartes ne dépassent jamais la largeur disponible. */
+  :is(main, .gd-contenu) div[style*="border-radius: 8px"] { max-width: 100%; }
+
+  /* Tableaux : défilement horizontal plutôt qu'écrasement des colonnes. */
+  div:has(> table) { overflow-x: auto !important; }
+  /* Largeur minimale supérieure à la somme des colonnes fixes des tableaux,
+     sans quoi la colonne « Titre » se réduit à zéro. */
+  table:has(colgroup) { min-width: 900px; }
+
+  /* Fenêtres modales et panneaux flottants. */
+  .gd-panneau {
+    width: min(92vw, 380px) !important;
+    right: 0 !important;
+  }
+  div[role="dialog"] {
+    width: min(92vw, 460px) !important;
+  }
+
+
+  /* Les panneaux passés en pleine largeur doivent inclure leur rembourrage. */
+  aside[aria-label="Facettes de filtre"],
+  section[aria-label="Arborescence"],
+  section[aria-label="Liste de travail"] {
+    box-sizing: border-box !important;
+  }
+
+  /* Les en-têtes à hauteur fixe doivent pouvoir grandir quand ça passe à la ligne. */
+  header[style*="height: 64px"] {
+    height: auto !important;
+    min-height: 56px;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  /* Barres d'outils : les commandes passent à la ligne au lieu de déborder. */
+  header[style*="display: flex"],
+  header [style*="display: flex"],
+  :is(main, .gd-contenu) [style*="display: flex"][style*="gap"] {
+    flex-wrap: wrap !important;
+    row-gap: 10px;
+  }
+
+  /* Les cellules de tableau gardent leur mise en ligne (avatar + identité). */
+  td [style*="display: flex"], th [style*="display: flex"] { flex-wrap: nowrap !important; }
+
+  /* Exceptions : les graphiques et les jauges à hauteur fixe ne doivent jamais
+     passer à la ligne, sinon les barres se dispersent. */
+  /* Le graphique défile horizontalement s'il ne tient pas dans la carte. */
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="height: 200px"] { overflow-x: auto; }
+
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="align-items: flex-end"][style*="height:"],
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="height: 200px"],
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="height: 24px"],
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="height: 5px"],
+  :is(main, .gd-contenu) div[style*="display: flex"][style*="height: 6px"] {
+    flex-wrap: nowrap !important;
+  }
+
+  /* Le champ de recherche des en-têtes prend toute la largeur disponible. */
+  header div:has(> input[type="search"]),
+  header div:has(> input[aria-label^="Recherche"]) {
+    flex-basis: 100% !important;
+    max-width: none !important;
+  }
+}
+
+/* ============================== SMARTPHONE ============================== */
+@media (max-width: 639px) {
+  /* Une seule colonne partout, y compris les paires de champs de formulaire. */
+  [style*="grid-template-columns: 1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr 1fr"],
+  [style*="grid-template-columns: repeat(2, 1fr)"],
+  [style*="grid-template-columns: repeat(3, 1fr)"],
+  [style*="grid-template-columns: repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4, 1fr)"],
+  [style*="grid-template-columns: repeat(6,1fr)"],
+  [style*="grid-template-columns: repeat(7,1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+  [style*="grid-template-columns: repeat(auto-fill,minmax(216px,1fr))"] {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* Marges intérieures resserrées. */
+  main, .gd-contenu { padding: 12px !important; }
+  header { padding-left: 12px !important; padding-right: 12px !important; }
+  .gd-topbar { padding: 0 12px !important; }
+
+  /* Sur mobile le bouton du profil se réduit à l'avatar. */
+  .gd-profil-texte { display: none !important; }
+
+  /* Panneaux et modales en quasi plein écran. */
+  .gd-panneau { width: calc(100vw - 24px) !important; right: -12px !important; }
+  div[role="dialog"] { width: calc(100vw - 24px) !important; }
+
+  /* Dans un en-tête de carte, le titre occupe sa propre ligne. */
+  :is(main, .gd-contenu) [style*="display: flex"] > h2 { flex-basis: 100%; }
+
+  /* Les lignes composées (fichier + barre de progression) restent solidaires. */
+  :is(main, .gd-contenu) [style*="align-items: center"][style*="border-bottom"] { flex-wrap: nowrap; }
+
+  /* Titres légèrement réduits. */
+  h1 { font-size: 20px !important; line-height: 26px !important; }
+  h2 { font-size: 14px !important; }
+
+  /* Les panneaux latéraux internes restent repliables mais moins hauts. */
+  aside[aria-label="Facettes de filtre"],
+  section[aria-label="Arborescence"],
+  section[aria-label="Liste de travail"] {
+    max-height: 260px;
+  }
+
+  /* Les barres de filtres passent en pile lisible. */
+  :is(main, .gd-contenu) div:has(> input[aria-label^="Rechercher"]),
+  :is(main, .gd-contenu) div:has(> input[aria-label^="Filtrer"]) {
+    flex-basis: 100% !important;
+    max-width: none !important;
+  }
+  :is(main, .gd-contenu) [style*="display: flex"][style*="gap"] > select { flex: 1 1 150px; }
+
+  /* Notifications et toasts sur toute la largeur. */
+  [role="status"] {
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+  }
+}
+
+/* ===================== CONNEXION (écran sans navigation) ================= */
+@media (max-width: 900px) {
+  /* Le panneau de présentation passe au-dessus du formulaire. */
+  div[data-screen-label="Connexion"] {
+    flex-direction: column !important;
+    min-height: auto !important;
+  }
+  div[data-screen-label="Connexion"] > section {
+    box-sizing: border-box !important;
+  }
+  div[data-screen-label="Connexion"] > section[aria-label="Présentation"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 24px !important;
+    gap: 20px;
+  }
+  div[data-screen-label="Connexion"] > section[aria-label="Authentification"] {
+    width: 100% !important;
+    padding: 28px 20px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Sur smartphone, les chiffres clés et la mention légale sont superflus :
+     on garde l'essentiel de l'identité visuelle au-dessus du formulaire. */
+  div[data-screen-label="Connexion"] > section[aria-label="Présentation"] h1 {
+    font-size: 22px !important;
+    line-height: 28px !important;
+    margin-bottom: 8px !important;
+  }
+  div[data-screen-label="Connexion"] > section[aria-label="Présentation"] p,
+  div[data-screen-label="Connexion"] > section[aria-label="Présentation"] [style*="grid-template-columns"] {
+    display: none !important;
+  }
+  div[data-screen-label="Connexion"] > section[aria-label="Présentation"] > div:last-child {
+    display: none !important;
+  }
+}
+
+/* ===================== CONNEXION — code à six chiffres =================== */
+@media (max-width: 639px) {
+  /* Les six cases se partagent la largeur disponible au lieu de déborder. */
+  div[data-screen-label="Connexion"] input[aria-label^="Chiffre "] {
+    width: auto !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 52px !important;
+    font-size: 18px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+}

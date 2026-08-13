@@ -1,0 +1,12 @@
+body{margin:0;background:#FAFBFB;color:#1C2B29;font-family:'Manrope','Segoe UI',sans-serif;}
+a{color:#0E5049;}
+a:hover{color:#C4472B;}
+@keyframes c-spin{to{transform:rotate(360deg);}}
+@keyframes d-spin{to{transform:rotate(360deg);}}
+@keyframes d-pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+@keyframes r-spin{to{transform:rotate(360deg);}}
+@keyframes r-pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+@keyframes i-spin{to{transform:rotate(360deg);}}
+@keyframes f-spin{to{transform:rotate(360deg);}}
+@keyframes ds-spin{to{transform:rotate(360deg);}}
+@keyframes ds-pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
